@@ -113,3 +113,12 @@ section{position:absolute;inset:0}
 #home h1{font-size:clamp(34px,11.6vw,58px)!important}
 #liL{grid-auto-rows:max-content}
 #find{top:max(19%,calc(178px + var(--t)))}
+
+/* mağaza rafı ve durak önerisi */
+.sh{padding:10px 0 2px}.sh strong{display:block;font:400 17px/1.2 Bungee,Rubik,sans-serif;text-transform:uppercase}.sh small{font-size:14px}
+.pc,#offer{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center}.pc{background:#ffffff66;border-radius:14px;padding:10px;margin-top:6px}.pc strong,#offer strong{display:block;line-height:1.2}.pc small,#offer small{display:block;font-size:14px;line-height:1.25}.pc em{font-style:normal;font-weight:700}.pc .pr{font-size:17px;font-weight:800}
+.ic{width:48px;height:48px;background:#2a0f24;border-radius:12px;padding:5px}.try{min-height:44px;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px;text-align:left}.buy{background:var(--red);color:var(--ink);white-space:nowrap}
+#offer{background:#fff;border-radius:16px;padding:10px 6px 10px 10px}#offer[hidden]{display:none}.ox{width:44px;height:44px;font-size:17px;font-weight:700;align-self:start}.ob{grid-column:1/-1;display:flex;justify-content:flex-end;align-items:center;gap:14px;padding-right:4px}.ob .buy{min-height:44px;min-width:110px}
+#shGo{position:sticky;bottom:0;z-index:1}#goal:has(+#offer:not([hidden])){display:none}
+#shGo{box-shadow:0 6px 0 #a82a22,0 6px 0 12px var(--sun)}
+@media(max-height:740px){#ups:has(~#offer:not([hidden])) .up{padding-block:3px}#ups:has(~#offer:not([hidden])) .cost{height:40px}#sheet .card:has(#offer:not([hidden])){gap:8px;padding-top:14px}}

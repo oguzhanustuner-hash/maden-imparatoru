@@ -29,7 +29,7 @@ const ORE = {
 const stem = (r, h) => G.lathe([[r * 1.5, 0], [r * 1.1, h * .15], [r * .85, h * .5], [r, h]], 10);
 const cap = r => G.lathe([[r * .12, -r * .04], [r * .7, -r * .12], [r * .98, -r * .1], [r, 0], [r * .9, r * .28], [r * .62, r * .52], [r * .3, r * .64], [0, r * .68]], 18);
 const TPL = {
-  shroom: tpl([[stem(.055, .4), 0xe9d5bd, .04, [0, 0, 0]], [cap(.25), 0xc83a6c, .16, [0, .4, 0], [.08, 0, .1]], [stem(.035, .22), 0xe9d5bd, .04, [.22, 0, .08]], [cap(.13), 0xd87434, .16, [.22, .22, .08], [0, 0, -.15]], [stem(.02, .13), 0xe9d5bd, .04, [-.16, 0, .14]], [cap(.075), 0xc83a6c, .16, [-.16, .13, .14]]]),
+  shroom: tpl([[stem(.055, .4), 0xcdb89c, .01, [0, 0, 0]], [cap(.25), 0xa8304c, .035, [0, .4, 0], [.08, 0, .1]], [stem(.035, .22), 0xcdb89c, .01, [.22, 0, .08]], [cap(.13), 0xb86a34, .035, [.22, .22, .08], [0, 0, -.15]], [stem(.02, .13), 0xcdb89c, .01, [-.16, 0, .14]], [cap(.075), 0xa8304c, .035, [-.16, .13, .14]]]),
   crystal: tpl([[.13, .85, 0, 0, 0, .08], [.09, .6, .15, .06, .2, -.45], [.08, .52, -.13, .1, .4, .5], [.06, .4, .05, .16, .7, -.15], [.055, .36, -.06, -.13, -.6, .2]].map(([r, h, x, z, a, b], i) => [G.cry(r, h), [0x3fb4dc, 0x7a58d8, 0x58c8ea, 0x4a7ee0, 0x9468e0][i], .1, [x, -.04, z], [a, i, b], 1, 4])),
   pebble: tpl([[G.stone(.19, 1), 0x9c8f88, 0, [0, .07, 0], [0, 0, 0], [1, .7, 1], 0], [G.stone(.11, 2), 0xa89a8e, 0, [.25, .04, .1], [0, 0, 0], 1, 0], [G.stone(.06, 3), 0x8d827c, 0, [.1, .03, .24], [0, 0, 0], 1, 0]]),
   bone: tpl([[G.lathe([[0, -.3], [.07, -.29], [.075, -.24], [.04, -.18], [.032, 0], [.04, .18], [.08, .24], [.07, .3], [0, .31]], 12), 0xe8dcc0, 0, [0, .07, 0], [0, .4, 1.45]]]),
@@ -127,12 +127,18 @@ function* buildProps(L) {
   for (const [x, z] of L.gates) put(PRT.gate, x, base - GATE, z, 1, 0);
   for (const q of L.loot) if (q.kd === 'maden') put(PRT.crates, q.x, q.y, q.z, 1, q.i); else if (q.kd === 'hazine') put(PRT.hoard, q.x, q.y, q.z, 1, 0); else { for (let i = 0; i < 9; i++) { const a = i * .7 + 1; put(TPL.crystal, q.x + Math.cos(a) * 4.2, q.y - .05, q.z + Math.sin(a) * 4.2, 1 + (i % 3) * .5, i); } }
   yield; const m = new THREE.Mesh(toGeo(b), MAT); m.matrixAutoUpdate = false; scene.add(m); L.props.push(m);
-  for (const q of L.loot) if (q.kd === 'gol') { const w = new THREE.Mesh(new THREE.CircleGeometry(4.3, 40).rotateX(-Math.PI / 2), WATER); w.position.set(q.x, q.y + .16, q.z); w.updateMatrix(); w.matrixAutoUpdate = false; scene.add(w); L.props.push(w); }
+  for (const q of L.loot) if (q.kd === 'gol') { const w = new THREE.Mesh(new THREE.CircleGeometry(4.3, 40).rotateX(-Math.PI / 2), WATER); w.position.set(q.x, q.y + .16, q.z); w.updateMatrix(); w.matrixAutoUpdate = false; w.noSh = 1; scene.add(w); L.props.push(w); }
 }
-const WATER = new THREE.ShaderMaterial({ uniforms: { ...U, uDay: { value: 0 } }, transparent: true, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: `precision highp float;varying vec3 w;uniform float uT,uLR,uFar,uGlow,uDay;uniform vec3 uLamp,uLC,uAmb,uFog,uCam,uSun;uniform sampler2D tR,tG;${TONE}
-  void main(){if(uGlow>.5){gl_FragColor=vec4(0.,0.,0.,1.);return;}vec3 V=normalize(uCam-w);vec2 p=w.xz*.11;vec2 n=texture2D(tR,p+uT*.012).xy+texture2D(tR,p*1.7-uT*.017).xy-1.;vec3 N=normalize(vec3(n.x*.35,1.,n.y*.35));float f=.04+.96*pow(1.-max(dot(N,V),0.),4.);vec3 L=uLamp-w;float d=length(L);L/=d;float at=3./(1.+d*d*.14)*smoothstep(uLR*1.3,uLR*.3,d);
-  vec3 R=reflect(-V,N);vec3 c=mix(vec3(.01,.05,.06),vec3(.03,.13,.17),uDay)*(at+.4+uDay*2.)+uLC*at*pow(max(dot(N,normalize(L+V)),0.),90.)*2.+mix(vec3(.05,.07,.09),mix(vec3(.75,.6,.5),vec3(.35,.5,.7),smoothstep(0.,.5,R.y)),uDay)*f+uDay*vec3(2.,1.5,1.)*pow(max(dot(R,uSun),0.),160.);
-  gl_FragColor=vec4(mix(tone(c),uFog,smoothstep(uFar*.12,uFar,length(uCam-w))),mix(.72,.86,uDay)+f*.14);}` });
+// su: aK kıyıya yakınlık (0 orta, ±1 kenar; verilmezse 0). Gök ve kıyı yansır, sığ yerde dip görünür, kıyıda köpük
+const WATER = new THREE.ShaderMaterial({ uniforms: { ...U, uDay: { value: 0 } }, transparent: true, vertexShader: 'attribute float aK;varying vec3 w;varying float k;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;k=aK;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: `precision highp float;varying vec3 w;varying float k;uniform float uT,uLR,uFar,uGlow,uDay;uniform vec3 uLamp,uLC,uAmb,uFog,uCam,uSun,uHP,uHD;uniform float uHead;uniform sampler2D tR,tG;${TONE}${SHF}
+  void main(){if(uGlow>.5){gl_FragColor=vec4(0.,0.,0.,1.);return;}vec3 V=uCam-w;float vd=length(V);V/=vd;vec2 p=w.xz*vec2(.17,.1);vec4 a=texture2D(tR,p+vec2(0.,uT*.021)),b=texture2D(tR,p.yx*1.9-vec2(uT*.013,uT*.031));vec2 n=a.xy+b.xy-1.;float rp=mix(.3,.62,uDay)/(1.+vd*.012);vec3 N=normalize(vec3(n.x*rp,1.,n.y*rp));float nv=max(dot(N,V),0.),f=.03+.97*pow(1.-nv,4.5);
+  vec3 L=uLamp-w;float d=length(L);L/=d;float at=3./(1.+d*d*.14)*smoothstep(uLR*1.3,uLR*.3,d);vec3 hl=w-uHP;float hd=length(hl);hl/=hd;float cn=uHead*smoothstep(.72,.97,dot(hl,uHD))*9./(1.+hd*hd*.075)*smoothstep(uLR*2.4,uLR*.7,hd);
+  vec3 R=reflect(-V,N);float dp=1.-smoothstep(.3,.8,abs(k)+(a.w-.5)*.12),sh=uDay>.5?shadow(w):1.;
+  vec3 body=mix(mix(vec3(.03,.045,.045),vec3(.012,.05,.055),dp)*(at+cn+.35),mix(vec3(.12,.12,.075),vec3(.016,.05,.05),dp)*(.7+1.2*sh)*(.75+.5*b.w),uDay);
+  vec3 sky=mix(vec3(.2,.2,.12),mix(vec3(.8,.72,.64),vec3(.26,.4,.6),smoothstep(.08,.6,R.y)),smoothstep(-.02,.16,R.y+(a.z-.5)*.25));
+  vec3 c=body*(1.-f)+mix(vec3(.05,.055,.06)*(at+cn+.5),sky,uDay)*f+(uLC*at*pow(max(dot(N,normalize(L+V)),0.),90.)+vec3(1.,.9,.75)*cn*pow(max(dot(N,normalize(V-hl)),0.),110.))*2.+uDay*sh*vec3(2.6,2.,1.4)*pow(max(dot(R,uSun),0.),120.);
+  float fm=uDay*smoothstep(.62,.7,abs(k)+(b.z-.5)*.16)*smoothstep(.35,.6,a.w*.6+b.w*.5);c=mix(c,vec3(.75,.78,.76)*(.4+.6*sh),fm*.55);
+  gl_FragColor=vec4(mix(tone(c),uFog,smoothstep(uFar*.12,uFar,vd)),clamp(mix(mix(.62,.9,dp),mix(.55,.93,dp),uDay)+f*.3+fm*.3,0.,1.));}` });
 
 /* ---- ağ örme: yarım birimlik kafes, yuvarlatılmış köşeler, paylaşılan normaller ---- */
 const occ = (x, y, z) => y >= 0 ? 0 : get(x, y, z) ? 1 : 0;
@@ -153,7 +159,10 @@ function glowAt(L, x, y, z) {
   return [r, g, b];
 }
 const skyAt = y => Math.exp(Math.min(0, y) * .5);
-const shade = (x, y, z) => { let n = 0; for (let a = -1; a < 2; a += 2) for (let b = -1; b < 2; b += 2) for (let c = -1; c < 2; c += 2) n += occ(Math.floor(x + a * .62), Math.floor(y + b * .62), Math.floor(z + c * .62)); return clamp(1.12 - Math.max(0, n / 8 - .42) * 1.75, .16, 1); };
+// köşe karanlığı: yakın köşeler ve yüzeyin baktığı yarım kürede geniş örnekler
+const near8 = (x, y, z) => { let n = 0; for (let a = -1; a < 2; a += 2) for (let b = -1; b < 2; b += 2) for (let c = -1; c < 2; c += 2) n += occ(Math.floor(x + a * .62), Math.floor(y + b * .62), Math.floor(z + c * .62)); return n / 8; };
+const shade = (x, y, z, p, q, r) => { let n = 0; const u = Math.abs(q) < .7 ? 0 : 1, ax = u ? 1 : r, az = u ? 0 : -p, l = Math.hypot(ax, az) || 1, tx = ax / l, tz = az / l, bx = q * tz, by = r * tx - p * tz, bz = -q * tx; for (let i = 0; i < 6; i++) { const c = WID[i], s = c[0], t = c[1]; n += occ(Math.floor(x + p * 1.05 + tx * s + bx * t), Math.floor(y + q * 1.05 + by * t), Math.floor(z + r * 1.05 + tz * s + bz * t)); } return clamp(1.12 - Math.max(0, near8(x, y, z) - .42) * 1.7 - n * .085, .12, 1); };
+const WID = [0, 1, 2, 3, 4, 5].map(i => [Math.cos(i * 1.047 + .3) * 1.5, Math.sin(i * 1.047 + .3) * 1.5]);
 function cellColor(ty, x, y, z, k, down) {
   if (y === -1 && down) return [.34, .4, .16]; const B = biomeOf(k), ca = hex(B.a), cb = hex(B.b), m = clamp(.5 + .5 * Math.sin(y * 1.1 + noise3(x * .2, y * .2, z * .2) * 5), 0, 1); let col = ca.map((q, i) => lerp(q, cb[i], m));
   if (ty === 2) col = col.map(q => q * .55); else if (ty === 10) col = [.42, .41, .43]; const o = ORE[ty]; if (o) { const c = hex(o.c); col = col.map((q, i) => lerp(q * .8, c[i], ty === 9 ? .3 : .12)); } return col;
@@ -188,13 +197,13 @@ function mesh(L, y0, y1, x0, x1, z0, z1) {
     }
   }
   for (const w of faces) {
-    if (vI[w] < 0) { const i = w * 3, j = w * 4, x = vP[i], y = vP[i + 1], z = vP[i + 2], l = Math.hypot(vN[i], vN[i + 1], vN[i + 2]) || 1, c = vC[j + 3], g = glowAt(L, x, y, z); vI[w] = b.p.length / 3; b.p.push(x, y, z); b.n.push(vN[i] / l, vN[i + 1] / l, vN[i + 2] / l); b.c.push(vC[j] / c, vC[j + 1] / c, vC[j + 2] / c); b.g.push(...g); b.e.push(0); b.m.push(0, shade(x, y, z), skyAt(y)); }
+    if (vI[w] < 0) { const i = w * 3, j = w * 4, x = vP[i], y = vP[i + 1], z = vP[i + 2], l = Math.hypot(vN[i], vN[i + 1], vN[i + 2]) || 1, c = vC[j + 3], g = glowAt(L, x, y, z); vI[w] = b.p.length / 3; b.p.push(x, y, z); b.n.push(vN[i] / l, vN[i + 1] / l, vN[i + 2] / l); b.c.push(vC[j] / c, vC[j + 1] / c, vC[j + 2] / c); b.g.push(...g); b.e.push(0); { const nx = vN[i] / l, ny = vN[i + 1] / l, nz = vN[i + 2] / l; let a = shade(x, y, z, nx, ny, nz); if (L && ny > .7) { const X = Math.floor(x), Y = Math.floor(y + .4), Z = Math.floor(z), d = -Y - 1 - L.k * LEG; if (d >= 0 && d < LEG && Math.abs(x - X - .5) < .25 && Math.abs(z - Z - .5) < .25 && L.decor.has((d * W + Z - LO) * W + X - LO)) a *= .5; } b.m.push(0, a, skyAt(y)); } }
     b.i.push(vI[w]);
   }
   return b;
 }
 // dünya 10x10x5'lik parçalara bölünür; kazınca yalnız değişen parça örülür, iş karelere yayılır
-const put1 = (L, i, b) => { const o = L.slabs[i]; if (o) { scene.remove(o); o.geometry.dispose(); L.slabs[i] = null; } if (!b || !b.p.length) return; const m = new THREE.Mesh(toGeo(b), MAT); m.matrixAutoUpdate = false; scene.add(m); L.slabs[i] = m; }, cx0 = q => LO + (q % CN) * CS, cz0 = q => LO + Math.floor(q / CN) * CS;
+const put1 = (L, i, b) => { const o = L.slabs[i]; if (L === TOP && Shadow.own === 2) Shadow.own = 0; if (o) { scene.remove(o); o.geometry.dispose(); L.slabs[i] = null; } if (!b || !b.p.length) return; const m = new THREE.Mesh(toGeo(b), MAT); m.matrixAutoUpdate = false; scene.add(m); L.slabs[i] = m; }, cx0 = q => LO + (q % CN) * CS, cz0 = q => LO + Math.floor(q / CN) * CS;
 function buildChunk(L, s, q) {
   const k = L.k, top = -(k * LEG + s * SLAB) - 1, x0 = cx0(q), z0 = cz0(q), X1 = Math.min(HI, x0 + CS + 1), Z1 = Math.min(HI, z0 + CS + 1); let air = false;
   for (let l = s * SLAB; l < (s + 1) * SLAB && !air; l++) for (let z = z0; z < z0 + CS && !air; z++) for (let x = x0; x < x0 + CS; x++) if (!L.t[(l * W + z - LO) * W + x - LO]) { air = true; break; }

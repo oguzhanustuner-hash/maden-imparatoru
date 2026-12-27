@@ -3,6 +3,6 @@ Maden İmparatoru: üçüncü taraf bileşenler
 three-r128.min.js: three.js r128, MIT lisansı, Copyright 2010-2021 three.js authors.
 
 miner-m.js, miner-f.js: MakeHuman temel ağı, giysi, saç ve dokularından türetildi (npm: ara3d-data 1.4.0).
-Bu varlıklar CC0 1.0 (kamu malı) olarak yayımlanmıştır: Data Collection AB, Joel Palmius, Jonas Hauquier. Ticari kullanım serbest, atıf zorunlu değil.
+Bu varlıklar CC0 1.0 (kamu malı) olarak yayımlanmıştır: Data Collection AB, Joel Palmius, Jonas Hauquier, RehmanPolanski (saç). Ticari kullanım serbest, atıf zorunlu değil.
 
 Diğer bütün modeller, dokular ve sesler oyun kodunda üretilir.
