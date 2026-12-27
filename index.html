@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Maden İmparatoru</title>
+<meta name="description" content="Kaz, maden bul, köyünü kur, maden imparatoru ol. Tarayıcıda ücretsiz oynanan 3B maden oyunu.">
+<meta property="og:title" content="Maden İmparatoru">
+<meta property="og:description" content="Kaz, maden bul, köyünü kur, maden imparatoru ol.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2a0f24">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" aria-label="Oyun alanı"></canvas>
+<div id="vig"></div>
+<div id="flash"></div>
+<div id="stM" hidden></div>
+
+<div id="hud" hidden>
+  <div class="top">
+    <div class="depth"><b id="depth">0</b><small>metre</small><span id="next"></span></div>
+    <div class="coins"><i></i><b id="coins">0</b></div>
+    <button id="hudVil" aria-label="Köye git"><svg viewBox="0 0 24 24"><path d="M12 3L2 12h3v8h5v-6h4v6h5v-8h3z"/></svg></button>
+    <button id="pauseB" aria-label="Duraklat"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+  </div>
+  <div id="lamp" role="img" aria-label="Fener yağı"><svg viewBox="0 0 24 24"><path d="M8 3h8v2H8zM7 6h10l1 3H6zM7 10h10v8H7zM5 19h14v2H5z"/></svg><div><u id="oil"></u></div></div>
+  <div id="gate" hidden><svg id="gArr" viewBox="0 0 24 24"><path d="M12 2l8 18-8-5-8 5z"/></svg><span id="gT"></span></div>
+  <div id="relic" hidden><svg id="arrow" viewBox="0 0 24 24"><path d="M12 2l8 18-8-5-8 5z"/></svg><span id="relicT"></span></div>
+  <div id="quest" hidden><svg id="qArr" viewBox="0 0 24 24"><path d="M12 2l8 18-8-5-8 5z"/></svg><svg id="qDot" viewBox="0 0 24 24"><path d="M12 3l3 6 6 1-4.500 4.500 1 6.500-5.500-3-5.500 3 1-6.500L3 10l6-1z"/></svg><span id="qT"></span></div>
+  <div id="pops"></div><div id="find" aria-live="polite"></div>
+  <div id="hint" hidden></div>
+  <button id="dyn" aria-label="Dinamit at"><svg viewBox="0 0 32 32"><path fill="#ff5747" d="M8 11h5v17H8zM14 11h5v17h-5zM20 11h5v17h-5z"/><path fill="#2a0f24" d="M7 16h19v5H7z"/><path fill="none" stroke="#2a0f24" stroke-width="2" d="M16 11c0-5 3-7 7-7"/><circle cx="24" cy="4" r="2.6" fill="#fff"/></svg><b id="dynN">1</b></button>
+</div>
+
+<section id="home">
+  <div><h1>Maden İmparatoru</h1><b id="homeR"></b><p id="homeP">Yükleniyor</p></div>
+  <div class="homeB">
+    <button id="play" class="go" disabled>Kazmaya başla</button>
+    <button id="dayB" class="sun" hidden></button>
+    <button id="homeVil" class="sun" hidden>Köy, pazar ve mağaza</button>
+    <div class="three"><button id="colB" class="soft">Kalıntılar</button><button id="regB" class="soft">Maden bölgesi</button><button id="chg" class="soft">Madenci</button><button id="stB" class="soft">Hikâye</button></div>
+  </div>
+</section>
+
+<section id="sheet" hidden><div class="card">
+  <h2 id="shT"></h2><p id="shP"></p>
+  <div id="ups"></div>
+  <p id="goal"></p>
+  <div class="act"><button id="shVil" class="soft">Köye çık</button><button id="shRide" class="soft" hidden>Vagona atla</button></div>
+  <button id="shGo" class="go"></button>
+</div></section>
+
+<section id="story" hidden>
+  <div id="stF"></div>
+  <button id="stX" class="soft">Geç</button>
+  <div class="stC"><p id="stT" aria-live="polite"></p><button id="stGo" class="go" hidden></button><div id="stD"><i></i><i></i><i></i><i></i></div></div>
+</section>
+
+<section id="who" hidden>
+  <h2>Madencini seç</h2>
+  <div class="two"><button id="who-f" class="go">Kadın</button><button id="who-m" class="go">Erkek</button></div>
+</section>
+
+<section id="talk" hidden><div class="card">
+  <h2 id="taN"></h2><p id="taP"></p>
+  <button id="taY" class="go"></button><button id="taX" class="soft"></button>
+</div></section>
+
+<section id="lift" hidden><div class="card">
+  <h2>Asansör</h2><p id="liP"></p>
+  <button id="liV" class="go">Köye çık</button>
+  <div id="liL" role="group" aria-label="Duraklar"></div>
+  <button id="liX" class="soft">İn, kazmaya devam et</button>
+</div></section>
+
+<section id="reg" hidden>
+  <div id="rPins" class="pins"></div>
+  <div class="card"><h2>Nerede kazacaksın?</h2><div id="rList" role="group" aria-label="Maden bölgeleri"></div><button id="rGo" class="go"></button></div>
+</section>
+
+<section id="vil" hidden>
+  <div id="pins" class="pins"></div>
+  <div class="top"><div class="vrk"><b id="vRank"></b><small>Köyün</small></div><div class="coins"><i></i><b id="vCoin">0</b></div></div>
+  <div class="card">
+    <button id="vMin" class="soft">Köyü tam gör</button>
+    <div id="vTabs" role="group" aria-label="Köy bölümleri"><button data-t="depo">Depo</button><button data-t="ev">Ev</button><button data-t="isci">İşçiler</button><button data-t="sirket">Şirket</button><button data-t="alt">Altyapı</button><button data-t="ticaret">Ticaret</button><button data-t="magaza" id="tabMag">Mağaza</button></div>
+    <div id="vBody"></div>
+    <button id="vGo" class="go">Madene dön</button>
+  </div>
+  <div id="rk" hidden><div class="card"><h2 id="rkT"></h2><p id="rkP"></p><button id="rkX" class="go">Devam et</button></div></div>
+</section>
+
+<section id="pause" hidden><div class="card">
+  <h2>Mola</h2><p id="paP"></p>
+  <button id="paGo" class="go">Devam et</button>
+  <div class="two"><button id="paCol" class="soft">Kalıntılar</button><button id="paSnd" class="soft">Ses açık</button></div>
+  <button id="paBack" class="soft">Durağa dön ve ekipman al</button>
+</div></section>
+
+<section id="col" hidden><div class="card">
+  <h2>Kalıntılar</h2><p id="colP"></p>
+  <div id="grid"></div>
+  <button id="colX" class="go">Kapat</button>
+</div></section>
+
+<script src="three-r128.min.js"></script>
+<script src="gfx.js"></script>
+<script src="world.js"></script>
+<script src="ride.js"></script>
+<script src="char.js"></script>
+<script src="things.js"></script>
+<script src="town.js"></script>
+<script src="miner-m.js"></script>
+<script src="miner-f.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
