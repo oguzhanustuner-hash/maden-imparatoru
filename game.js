@@ -324,7 +324,7 @@ function draw(dt, al = 1) {
   rp.set(lerp(prev.x, P.x, al), lerp(prev.y, P.y, al), lerp(prev.z, P.z, al));
   const riding = ride, k = riding ? S.cur : legNow(), B = biomeOf(k), day = riding ? 0 : clamp(1 + (P.y + .6) / 4, 0, 1), hall = !riding && inHall();
   shake = Math.max(0, shake - dt * 1.6); bite = Math.max(0, bite - dt); const f = clamp(oil / oilMax(), 0, 1), lowL = clamp(oil / 14, 0, 1), fl = 1 + (Math.sin(T * 3.1) * .5 + Math.sin(T * 5.3 + 1)) * .012; let cd = 0;
-  if (riding) rideCam(); else if (mode === 'home' || mode === 'who' || mode === 'col') homeCam(); else if (mode === 'talk' && being) talkCam(); else if (mode === 'story') storyCam(); else cd = rigCam(dt);
+  if (riding) rideCam(); else if (mode === 'home' || mode === 'who' || mode === 'col') homeCam(); else if (mode === 'talk' && being) talkCam(); else cd = rigCam(dt);
   const fov = (innerWidth > innerHeight ? 52 : 64) + (riding ? (rv - 12) * .9 : fever > 0 ? 4 : 0); if (Math.abs(cam.fov - fov) > .05) { cam.fov += (fov - cam.fov) * k1(4, dt); cam.updateProjectionMatrix(); }
   // karakter
   const dg = mode === 'play' && digging; cs.dig += ((dg ? 1 : 0) - cs.dig) * k1(8, dt); if (!riding) { const o = { dt, sp: mode === 'play' ? speed : 0, aim: clamp(P.pitch, -1.35, .8), dig: dg || swing > 0 && mode === 'play', sw: swing, tool, air: !P.ground && P.vy < -4 }; if (rig) { rig.g.position.copy(rp); rig.g.rotation.y = P.yaw + Math.PI; rig.tick(dt, dg, P.pitch, T); rig.g.position.y += rig.b || 0; me.pose({ dt, sit: rig.seat, aim: P.pitch * .4 }); } else { me.root.position.copy(rp); if (mode === 'who') me.root.position.x -= .55; me.root.rotation.y = P.yaw + Math.PI; me.pose(o); } me.mat.uniforms.uFade.value = 1; }
@@ -367,7 +367,7 @@ function questHud() {
 }
 /* ---- ekranlar ---- */
 const show = (...on) => ['story', 'reg', 'lift', 'hud', 'home', 'sheet', 'pause', 'col', 'who', 'talk', 'vil'].forEach(i => $(i).hidden = !on.includes(i));
-function home() { mode = 'home'; $('stM').hidden = true; show('home'); $('homeVil').hidden = !S.sex; $('chg').hidden = $('regB').hidden = $('stB').hidden = !S.sex; { const g = $('dayB'), d = dayN(); g.hidden = !S.sex || S.gun === d || !(S.st || S.earned); if (!g.hidden) g.textContent = `Günlük ödülünü al: ${fmt(giftG(S.gun === d - 1 ? S.seri + 1 : 1))} altın`; } U.uTint.value.set(...REGIONS[REG].tint); $('homeR').textContent = S.st ? RK[S.rank].n : ''; if (rig) rig.g.visible = true; $('homeP').textContent = S.st ? `Durak ${S.cur}, ${S.cur * LEG} metre. Aşağıda ${biomeName(S.cur)} var.` : 'Fenerini al, kazmanı kap. Aşağıda seni bekleyenler var.'; $('play').textContent = !S.sex ? 'Madencini seç' : S.st ? 'İnmeye devam et' : 'Kazmaya başla'; $('play').disabled = false; }
+function home() { mode = 'home'; show('home'); $('homeVil').hidden = !S.sex; $('chg').hidden = $('regB').hidden = $('stB').hidden = !S.sex; { const g = $('dayB'), d = dayN(); g.hidden = !S.sex || S.gun === d || !(S.st || S.earned); if (!g.hidden) g.textContent = `Günlük ödülünü al: ${fmt(giftG(S.gun === d - 1 ? S.seri + 1 : 1))} altın`; } U.uTint.value.set(...REGIONS[REG].tint); $('homeR').textContent = S.st ? RK[S.rank].n : ''; if (rig) rig.g.visible = true; $('homeP').textContent = S.st ? `Durak ${S.cur}, ${S.cur * LEG} metre. Aşağıda ${biomeName(S.cur)} var.` : 'Fenerini al, kazmanı kap. Aşağıda seni bekleyenler var.'; $('play').textContent = !S.sex ? 'Madencini seç' : S.st ? 'İnmeye devam et' : 'Kazmaya başla'; $('play').disabled = false; }
 function play() { mode = 'play'; camCut = true; acc = 0; show('hud'); held = false; hudT = 0; last = performance.now(); }
 const sheetGoal = () => S.eq < 4 && S.coins >= EQ[S.eq + 1].c ? `Köydeki depoda yeni ekipman seni bekliyor: ${EQ[S.eq + 1].n}.` : S.q ? `Görevin: ${QF(S.q.i).h}. ` + goalText(S.cur) : goalText(S.cur);
 const goalText = s => { const nb = Math.floor(s / 2) * 2 + 2, b = biomeName(nb); return `${s * LEG + LEG} metrede Durak ${s + 1}. ` + (nb === s + 1 ? `Hemen altında yeni bir diyar: ${b}.` : `${nb * LEG} metrede yeni bir diyar: ${b}.`); };
@@ -634,32 +634,16 @@ async function buyReal(k) { try { const r = await M.satinAl(PX + k); if (r === '
 async function restore() { try { await M.geriYukle(); sMsg = 'Satın alınanlar geri yüklendi.'; } catch { sMsg = 'Geri yüklenemedi. İnternetini kontrol edip yeniden dene.'; } vilUi(true); }
 
 
-/* ---- açılış hikâyesi: köyün parlak günü, çöküş, aşağıdakiler, miras ---- */
-const RICH = { home: 5, wk: 6, hq: 1, ln: [2, 2, 2, 2], tr: 4, rank: 4, inf: [3, 3, 3, 1], trip: [] };
-const ST = { i: 0, t: 0, next: -1, k: 1, sc: [
-  { v: 1, s: 7.5, m: 'altin', x: 'Bir zamanlar bu köyün altını bütün ülkeye yeterdi.', a: [.75, .2], d: [58, 48], h: 1 },
-  { v: 1, s: 7.5, m: 'gece', x: 'Bir gece derinden bir gümbürtü geldi. Maden çöktü, herkes köyü bırakıp gitti.', a: [-.35, -.1], d: [50, 44], h: 1 },
-  { v: 0, s: 7.5, m: '', x: 'Ama aşağıda hâlâ yaşayanlar var. Birinin yeniden inmesini bekliyorlar.' },
-  { v: 1, s: 1e9, m: 'safak', x: 'Sana dedenden eski bir kazma ve bu çadır kaldı. Köyü ayağa kaldırmak senin elinde.', a: [.7, .35], d: [25, 19], h: 1.6, f: 'ev' }] };
-const asRich = f => { const o = {}; for (const k in RICH) { o[k] = S[k]; S[k] = RICH[k]; } try { f(); } finally { Object.assign(S, o); } };
+/* ---- açılış hikâyesi: oyunun içinden çekilmiş dört resim; hareketi CSS yapar, oyun arkada yüklenirken takılmaz ---- */
+const ST = { i: -1, t: 0, w: 0, x: ['Bir zamanlar bu köyün altını bütün ülkeye yeterdi.', 'Bir gece derinden bir gümbürtü geldi. Maden çöktü, herkes köyü bırakıp gitti.', 'Ama aşağıda hâlâ yaşayanlar var. Birinin yeniden inmesini bekliyorlar.', 'Sana dedenden eski bir kazma ve bu çadır kaldı. Köyü ayağa kaldırmak senin elinde.'] };
 function storySet(i) {
-  const q = ST.sc[i]; ST.i = i; ST.t = 0; ST.next = -1; ST.boom = 0; $('stM').className = q.m; $('stM').hidden = !q.m; $('stT').textContent = q.x; $('stT').style.animation = 'none'; void $('stT').offsetWidth; $('stT').style.animation = ''; $('stGo').hidden = i < 3; $('stGo').textContent = S.sex ? 'Ana ekrana dön' : 'Hikâyene başla'; $('stX').hidden = i === 3; [...$('stD').children].forEach((e, j) => e.className = j <= i ? 'on' : '');
-  if (q.v) { if (!VS) makeVil(); vTab = 'alt'; i ? vilBuild() : asRich(vilBuild); for (const k in VS.b) VS.b[k].m.scale.set(1, 1, 1); VS.men.forEach(q => q.m.root.visible = i !== 1); VS.dust = null; } else { const c = S.cur; ST.cur = c; spawn(6); S.cur = c; me.root.visible = false; if (rig) rig.g.visible = false; }
-  if (i === 0) [0, 7, 12, 16].forEach((n, j) => tone(196 * 2 ** (n / 12), j * .5, 2.4, 'triangle', .16)); if (i === 2) [0, 3, 10].forEach((n, j) => tone(147 * 2 ** (n / 12), j * .7, 2.6, 'sine', .22)); if (i === 3) [0, 4, 7, 12, 16].forEach((n, j) => tone(262 * 2 ** (n / 12), j * .28, 1.6, 'triangle', .18));
+  ST.i = i; ST.t = 0; document.querySelectorAll('.stP').forEach((e, j) => e.classList.toggle('on', j === i)); $('stT').textContent = ST.x[i]; $('stT').style.animation = 'none'; void $('stT').offsetWidth; $('stT').style.animation = ''; $('stGo').hidden = i < 3; $('stGo').textContent = S.sex ? 'Ana ekrana dön' : 'Hikâyene başla'; $('stX').hidden = i === 3; [...$('stD').children].forEach((e, j) => e.className = j <= i ? 'on' : '');
+  if (i === 0) [0, 7, 12, 16].forEach((n, j) => tone(196 * 2 ** (n / 12), j * .5, 2.4, 'triangle', .16)); if (i === 1) { thud(170, 2.4, 1.3); tone(62, 0, 2, 'sine', .6, 28); } if (i === 2) [0, 3, 10].forEach((n, j) => tone(147 * 2 ** (n / 12), j * .7, 2.6, 'sine', .22)); if (i === 3) [0, 4, 7, 12, 16].forEach((n, j) => tone(262 * 2 ** (n / 12), j * .28, 1.6, 'triangle', .18));
 }
-function storyLeave() { if (ST.sc[ST.i].v) return; S.cur = ST.cur; spawn(S.cur); }
-function story() { mode = 'story'; held = false; ST.k = 1; show('story'); storySet(0); }
-function storyGo(i) { if (ST.next >= 0 || i <= ST.i) return; ST.next = i; }
-function storyEnd() { storyLeave(); $('stM').hidden = true; if (VS) { vilBuild(); for (const q of VS.men) q.m.root.visible = true; } camCut = true; if (S.sex) home(); else who(); }
-function storyCam() { const u = Math.min(1, ST.t / 8), e = calm ? .5 : u, b = being ? being.g.position : rp; cam.position.set(b.x + 3.9 - e * 1.3, b.y + 1.5 + e * .3, b.z + 4.6 - e * 1.5); cam.lookAt(b.x, b.y + .75, b.z); camCut = true; }
-function storyTick(dt) {
-  const q = ST.sc[ST.i], out = ST.next >= 0 || ST.t > q.s; ST.t += dt; ST.k = clamp(ST.k + (out ? dt * 2.4 : -dt * 1.5), 0, 1); $('stF').style.opacity = ST.k;
-  if (out && ST.k >= 1) { const n = ST.next >= 0 ? ST.next : ST.i + 1; storyLeave(); if (n > 3) { storyEnd(); return; } storySet(n); return; }
-  if (!q.v) return; if (ST.i === 1 && !ST.boom && ST.t > .9) { ST.boom = 1; ST.sh = 1; thud(170, 2.4, 1.3); tone(62, 0, 2, 'sine', .6, 28); } ST.sh = Math.max(0, (ST.sh || 0) - dt * .5);
-  const u = calm ? .5 : smooth(0, 1, Math.min(1, ST.t / 9)), j = calm ? 0 : ST.sh * ST.sh * .7, p = q.f ? VP[q.f] : [0, 0], w = innerWidth > innerHeight; VC.z = 1; VC.lo = 0; VC.k = .4; VC.ta = VC.a = lerp(q.a[0], q.a[1], u); VC.td = VC.d = lerp(q.d[0], q.d[1], u) * (w ? .8 : 1); VC.f.set(p[0] + Math.sin(T * 41) * j, q.h + Math.sin(T * 53) * j, p[1]); VC.tf.copy(VC.f); VC.u = w ? .02 : .1;
-  T += dt; const d = () => drawVil(1e-4 + dt); ST.i === 0 ? asRich(d) : d();
-}
-$('story').addEventListener('click', e => { audio(); if (e.target.closest('#stX')) { storyGo(4); return; } if (e.target.closest('#stGo')) { tone(523, 0, .2, 'triangle', .3); storyGo(4); return; } if (ST.i < 3 && ST.t > .4) storyGo(ST.i + 1); });
+function story() { mode = 'story'; held = false; ST.w = 0; show('story'); storySet(0); }
+function storyEnd() { ST.i = -1; document.querySelectorAll('.stP').forEach(e => e.classList.remove('on')); camCut = true; if (S.sex) home(); else who(); }
+function storyTick(dt) { ST.t += dt; if (ST.i < 3 && ST.t > 7.5) storySet(ST.i + 1); }
+$('story').addEventListener('click', e => { audio(); if (e.target.closest('#stX')) { storyEnd(); return; } if (e.target.closest('#stGo')) { tone(523, 0, .2, 'triangle', .3); storyEnd(); return; } if (ST.i < 3 && ST.t > .4) storySet(ST.i + 1); });
 $('stB').onclick = () => { audio(); story(); };
 
 /* ---- başlat ---- */
@@ -668,7 +652,7 @@ let errN = 0, slowT = 0; function frame(now) { requestAnimationFrame(frame); if 
 function tick1(now) {
   const raw = (now - last) / 1000, dt = clamp(raw, 0, .05); last = now; sdt += (dt - sdt) * .2; const use = Math.abs(dt - sdt) < .006 ? sdt : dt;
   eco += raw; if (eco > 1) { village(Math.min(eco, 3600)); eco = 0; }
-  if (mode === 'story') { storyTick(dt); if (mode !== 'story' || ST.sc[ST.i].v) return; } if (mode === 'vil' || mode === 'reg') { slowT += dt; if (slowT < .029) return; const d = Math.min(slowT, .1); slowT = 0; T += d; mode === 'vil' ? drawVil(d) : drawMap(d, true); return; }
+  if (mode === 'story') { storyTick(dt); if (ST.w++ > 2) return; } if (mode === 'vil' || mode === 'reg') { slowT += dt; if (slowT < .029) return; const d = Math.min(slowT, .1); slowT = 0; T += d; mode === 'vil' ? drawVil(d) : drawMap(d, true); return; }
   if (mode === 'play') { acc += use; let n = 0; while (acc >= FS && n++ < 8) { acc -= FS; prev.x = P.x; prev.y = P.y; prev.z = P.z; step(FS); if (mode !== 'play') { acc = 0; prev.x = P.x; prev.y = P.y; prev.z = P.z; break; } } if (acc > FS) acc = 0; hud(dt); } else if (mode === 'ride') { stepRide(use); hud(dt); } else { T += dt; prev.x = P.x; prev.y = P.y; prev.z = P.z; if (mode === 'liftgo') liftRun(use); if (mode === 'vil') return; }
   if (job) pumpJob(2.5); else if (dirty.size) flush(3.5, P.x, P.y, P.z);
   senseT -= dt; if (senseT <= 0) { senseT = .15; senseUpdate(); cullFar(cam.position.x, cam.position.y, cam.position.z, U.uFar.value, P.x, P.y, P.z); }
@@ -679,6 +663,6 @@ function tick1(now) {
 { const el = S.vt ? clamp((Date.now() - S.vt) / 1000, 0, 28800) : 0; if (el > 60) { village(el); if (vilGain >= 1) setTimeout(() => mode === 'home' && ($('homeP').textContent = `Sen yokken köyün ${fmt(vilGain)} altın kazandı.`), 0); } }
 size(); spawn(S.cur); home(); if (!TEST && !S.sex && !S.st && !S.earned) story();
 window.claude?.hot?.snapshot?.(() => { save(); return {}; });
-if (TEST) window.OY = { found, story, storySet, storyTick, ST, startRide, stepRide, setRide(v, l) { rs = v; lean = leanT = l; }, get ride() { return ride; }, callWorm, get worm() { return worm; }, chasm, startFever, get fever() { return fever; }, S, gg, glints, cam, scene, parts, P, step, draw, spawn, play, home, station, sheet, region, liftOpen, liftGo, liftRun, face, drawMap, home, get VS() { return VS; }, VC, setReg(i) { S.reg = REG = i; }, openCol, thumb, pause, cost, UPS, oilMax, senseR, targets, ray, throwDyn, senseUpdate, hud, size, hint, showRelic, R, talk, who, openVil, village, drawVil, get rig() { return rig; }, get me() { return me; }, get spots() { return spots; }, get pals() { return pals; }, EQ, HC, lnC, trC, wkC, QS, QF, buildMe, prev, power, checkRank, worth, get mode() { return mode; }, set mode(v) { mode = v; }, set held(v) { held = v; }, get oil() { return oil; }, set oil(v) { oil = v; }, get run() { return run; }, set tut(v) { tut = v; }, flush };
+if (TEST) window.OY = { found, story, storySet, ST, startRide, stepRide, setRide(v, l) { rs = v; lean = leanT = l; }, get ride() { return ride; }, callWorm, get worm() { return worm; }, chasm, startFever, get fever() { return fever; }, S, gg, glints, cam, scene, parts, P, step, draw, spawn, play, home, station, sheet, region, liftOpen, liftGo, liftRun, face, drawMap, home, get VS() { return VS; }, VC, setReg(i) { S.reg = REG = i; }, openCol, thumb, pause, cost, UPS, oilMax, senseR, targets, ray, throwDyn, senseUpdate, hud, size, hint, showRelic, R, talk, who, openVil, village, drawVil, get rig() { return rig; }, get me() { return me; }, get spots() { return spots; }, get pals() { return pals; }, EQ, HC, lnC, trC, wkC, QS, QF, buildMe, prev, power, checkRank, worth, get mode() { return mode; }, set mode(v) { mode = v; }, set held(v) { held = v; }, get oil() { return oil; }, set oil(v) { oil = v; }, get run() { return run; }, set tut(v) { tut = v; }, flush };
 else requestAnimationFrame(frame);
 })();

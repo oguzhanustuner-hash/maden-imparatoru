@@ -6,19 +6,19 @@
 <meta name="description" content="Kaz, maden bul, köyünü kur, maden imparatoru ol. Tarayıcıda ücretsiz oynanan 3B maden oyunu.">
 <meta property="og:title" content="Maden İmparatoru">
 <meta property="og:description" content="Kaz, maden bul, köyünü kur, maden imparatoru ol.">
+<meta property="og:image" content="https://oguzhanustuner-hash.github.io/maden-imparatoru/hikaye0y.jpg">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2a0f24">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=397cab45">
 </head>
 <body>
 <canvas id="c" aria-label="Oyun alanı"></canvas>
 <div id="vig"></div>
 <div id="flash"></div>
-<div id="stM" hidden></div>
 
 <div id="hud" hidden>
   <div class="top">
@@ -55,7 +55,11 @@
 </div></section>
 
 <section id="story" hidden>
-  <div id="stF"></div>
+  <picture class="stP"><source media="(orientation:landscape)" srcset="hikaye0y.jpg"><img src="hikaye0d.jpg" alt=""></picture>
+  <picture class="stP"><source media="(orientation:landscape)" srcset="hikaye1y.jpg"><img src="hikaye1d.jpg" alt=""></picture>
+  <picture class="stP"><source media="(orientation:landscape)" srcset="hikaye2y.jpg"><img src="hikaye2d.jpg" alt=""></picture>
+  <picture class="stP"><source media="(orientation:landscape)" srcset="hikaye3y.jpg"><img src="hikaye3d.jpg" alt=""></picture>
+  <div id="stS"></div>
   <button id="stX" class="soft">Geç</button>
   <div class="stC"><p id="stT" aria-live="polite"></p><button id="stGo" class="go" hidden></button><div id="stD"><i></i><i></i><i></i><i></i></div></div>
 </section>
@@ -107,15 +111,15 @@
   <button id="colX" class="go">Kapat</button>
 </div></section>
 
-<script src="three-r128.min.js"></script>
-<script src="gfx.js"></script>
-<script src="world.js"></script>
-<script src="ride.js"></script>
-<script src="char.js"></script>
-<script src="things.js"></script>
-<script src="town.js"></script>
-<script src="miner-m.js"></script>
-<script src="miner-f.js"></script>
-<script src="game.js"></script>
+<script src="three-r128.min.js?v=397cab45"></script>
+<script src="gfx.js?v=397cab45"></script>
+<script src="world.js?v=397cab45"></script>
+<script src="ride.js?v=397cab45"></script>
+<script src="char.js?v=397cab45"></script>
+<script src="things.js?v=397cab45"></script>
+<script src="town.js?v=397cab45"></script>
+<script src="miner-m.js?v=397cab45"></script>
+<script src="miner-f.js?v=397cab45"></script>
+<script src="game.js?v=397cab45"></script>
 </body>
 </html>
